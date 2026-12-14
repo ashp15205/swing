@@ -39,6 +39,7 @@ Keyboard shortcuts:
 | --- | --- |
 | R | Restart on the summit; during a race or on its results card, a clean retry (V works too) |
 | Tab | Leaderboard (Tab again to close; Shift+Tab moves between buttons) |
+| M | City map (M again to close) |
 | F | Face the next sphere in a race (T works too) |
 | P or Esc | Pause |
 
