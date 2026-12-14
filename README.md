@@ -31,6 +31,7 @@ Speed builds over a chain of well-timed releases: let go early on the upswing to
 | Web zip | Space in mid-air | Jump in mid-air | A in mid-air |
 | Point launch | Space again as a zip reaches a ledge or roof edge | Jump again as it lands | A again as it lands |
 | Corner swing | Hold E and steer hard with A or D | Hold Swing and flick it sideways | Hold RT and push the stick sideways |
+| City map | M | Pause menu | Pause menu |
 | Pause and controls | Esc, P or / | Pause | Menu |
 
 Keyboard shortcuts:
