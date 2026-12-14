@@ -13,6 +13,7 @@ import {graphics} from './graphics.js'
 import {vitals} from './vitals.js'
 import {leaderboard} from './game/routes/board.js'
 import {racePanel} from './game/routes/panel.js'
+import {cityMap} from './game/routes/citymap.js'
 import {summitLine} from './game/routes/today.js'
 
 const canvas=document.getElementById('scene')
@@ -67,7 +68,7 @@ function realtime(ctx,game){
   // A finished run goes on the board from its results card.
   const board=leaderboard()
   const today=summitLine(board)
-  let card=0,tabbed=false
+  let card=0,tabbed=false,mapped=false
   const ui=controls(canvas,{
     sound,
     toggleNight(){state.night=!state.night;sync()},
@@ -79,6 +80,7 @@ function realtime(ctx,game){
       // course until a restart.
       else{
         tabbed=false
+        mapped=false
         if(race.finished)race.roam()
       }
       sync()
@@ -87,7 +89,20 @@ function realtime(ctx,game){
     toggleSound(){sound.toggle();sync()},
     toggleEffects(){sound.set('effects',!sound.effects);sync()},
     toggleMusic(){sound.set('music',!sound.music);sync()},
-    board(){tabbed=false;panel.board('menu')},
+    board(){tabbed=false;mapped=false;panel.board('menu')},
+    openMap(){tabbed=false;mapped=false;worldMap.open('menu')},
+    map(){
+      if(worldMap.showing){
+        worldMap.back()
+        if(mapped)this.togglePause()
+        mapped=false
+      }else{
+        if(panel.showing)panel.back()
+        mapped=!state.paused
+        if(mapped)this.togglePause()
+        worldMap.open(race.finished?'results':'menu')
+      }
+    },
     // Tab, from play or the pause menu: the leaderboard, and Tab again to leave it.
     leaderboard(){
       if(!board.available)return
@@ -95,6 +110,7 @@ function realtime(ctx,game){
         panel.back()
         if(tabbed)this.togglePause()
       }else{
+        if(worldMap.showing)worldMap.back()
         tabbed=!state.paused
         if(tabbed)this.togglePause()
         panel.board(race.finished?'results':'menu')
@@ -109,6 +125,18 @@ function realtime(ctx,game){
   })
   const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device})
   ui.menu.raceKeys=panel.navigate
+  const worldMap=cityMap({
+    host:ui.menu.mapCard,
+    blocks:race.blocks,
+    water:race.water,
+    view:ui.menu.view,
+    read(){
+      const e=ctx.camera.matrixWorld.elements
+      return {x:game.motor.position.x,z:game.motor.position.z,fx:-e[8],fz:-e[10],
+        state:race.state,mark:race.mark,course:race.course}
+    }
+  })
+  ui.menu.mapKeys=worldMap.navigate
   board.on(e=>{if(e.type==='status')sync()})
   board.probe()
 
@@ -123,6 +151,7 @@ function realtime(ctx,game){
 
   function resume(){
     tabbed=false
+    mapped=false
     ui.reset()
     state.paused=false
     sync()

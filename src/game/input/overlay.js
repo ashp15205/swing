@@ -82,6 +82,7 @@ function markup() {
         </div>
         <div class="options">
           ${config('board','Leaderboard','trophy','Tab')}
+          ${config('openMap','City map','map','M')}
           ${config('toggleEffects','Sound on','sound')}
           ${config('toggleMusic','Music on','music')}
           ${config('toggleNight','Sunset','sun')}
@@ -93,6 +94,7 @@ function markup() {
         ${credit}
       </article>
       <article class="race" tabindex="-1" hidden></article>
+      <article class="citymap" tabindex="-1" hidden></article>
     </dialog>`
 }
 
@@ -128,12 +130,12 @@ export function overlay(on, state, invoke) {
   }
   const grade = get('[data-do="quality"] span')
   const leaders = get('[data-do="board"]')
-  const pauseCard = get('article'), raceCard = get('article.race')
+  const pauseCard = get('article'), raceCard = get('article.race'), mapCard = get('article.citymap')
   // Get Updates, under the options, in a build that has it. Once the
   // address is on the list it says so instead.
   const signup = __SIGNUP__ ? form('menu') : null
   if (signup) get('.news').append(signup.node)
-  let raceKeys = null
+  let raceKeys = null, mapKeys = null
   full.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled)
   // The leaderboard, when there is one, leads the options across the full
   // width. Whichever option is left alone on a row below takes it too.
@@ -144,10 +146,11 @@ export function overlay(on, state, invoke) {
     rest.forEach((b,i)=>b.classList.toggle('wide',i === rest.length-1 && rest.length%2 === 1))
   }
   arrange()
-  // The dialog shows the pause card, or the race's results and leaderboard.
+  // The dialog shows the pause card, the race card, or the city map.
   function view(name) {
     raceCard.hidden = name !== 'race'
-    pauseCard.hidden = !raceCard.hidden
+    mapCard.hidden = name !== 'map'
+    pauseCard.hidden = !raceCard.hidden || !mapCard.hidden
     if (name === 'menu' && menu.open) leaders.focus()
   }
   on(document,'fullscreenchange',showFull)
@@ -241,6 +244,7 @@ export function overlay(on, state, invoke) {
   }
   function navigate(step) {
     if (!raceCard.hidden) return raceKeys?.(step)
+    if (!mapCard.hidden) return mapKeys?.(step)
     const buttons = [...pauseCard.querySelectorAll('button:not([hidden])')].filter(b=>!b.closest('[hidden]'))
     const i = Math.max(0,buttons.indexOf(document.activeElement))
     if (!step) return buttons[i].click()
@@ -284,6 +288,6 @@ export function overlay(on, state, invoke) {
   }
   update()
   return {pad, update, fullscreen, activity, stick, aim, press, navigate, unplug, dispose, view,
-    raceCard, set raceKeys(fn){raceKeys=fn},
+    raceCard, mapCard, set raceKeys(fn){raceKeys=fn}, set mapKeys(fn){mapKeys=fn},
     get device(){return mode==='controller'?'gamepad':mode==='touch'?'touch':'keyboard'}}
 }

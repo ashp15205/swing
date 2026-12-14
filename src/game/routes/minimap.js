@@ -11,7 +11,7 @@ const tiers = [30,80,150,250]
 const roofs = ['#5c5678','#8070a8','#b082be','#e896aa','#ffce78']
 const reach = 420
 // Metres to a pixel of the plan of the city drawn under the map.
-const plan = 2
+export const plan = 2
 // The street, in metres: heights on the map count from here.
 const street = -19.2
 
@@ -81,6 +81,16 @@ function paint(blocks,water) {
   return {canvas,x0:x0-plan,z0:z0-plan}
 }
 
+const cached = new WeakMap()
+
+export function cityPlan(blocks,water) {
+  if (!blocks?.length) return null
+  if (cached.has(blocks)) return cached.get(blocks)
+  const made = paint(blocks,water)
+  if (made) cached.set(blocks,made)
+  return made
+}
+
 export function minimap(parent,blocks,water) {
   let city = null, painted = false
   const canvas = document.createElement('canvas')
@@ -121,7 +131,7 @@ export function minimap(parent,blocks,water) {
     c.arc(r,r,r-1.5*scale,0,2*Math.PI)
     c.fillStyle = ground
     c.fill()
-    if (!painted) { painted = true; city = paint(blocks,water) }
+    if (!painted) { painted = true; city = cityPlan(blocks,water) }
     if (city) {
       // The plan under the map, turned with the view: world to canvas is
       // the same turn and scale as the dots below.

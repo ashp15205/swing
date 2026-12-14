@@ -233,6 +233,9 @@ export function createRoutes(ctx) {
     get result(){return result},
     get frame(){return framed ? frame : null},
     get best(){return best ??= savedBest()},
+    get blocks(){return blocks},
+    get water(){return water},
+    get course(){return course},
     // The point on the next column's axis at the player's height, while a
     // run is on. The same vector every frame; read only.
     get target(){return (run.state === 'run' || run.state === 'ready') && course[run.mark] ? course[run.mark].point : null}}
