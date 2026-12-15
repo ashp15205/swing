@@ -5,7 +5,8 @@
 import './race.css'
 import { icon, credit } from '../input/ink.js'
 import { course } from './chosen.js'
-import { time } from './hud.js'
+import { legSplits } from './splits.js'
+import { time, gap } from './hud.js'
 import { check, reasons, suggest, tidy, longest, plain } from './names.js'
 import { shown, counted, everyone } from './board.js'
 import { form } from '../signup.js'
@@ -49,6 +50,7 @@ const markup = title => `
     </header>
     <div class="clock"><time></time></div>
     <div class="standing" role="status"><span class="place"></span><span class="versus"></span></div>
+    <ol class="legs" aria-label="Leg splits" hidden></ol>
     <p class="prize" role="status" hidden></p>
     <ol class="slice" aria-label="Around you on the board" hidden></ol>
     <form class="who" novalidate hidden>
@@ -105,7 +107,7 @@ export function racePanel({host,board,view,device,outfits}) {
   const results = get('.results'), table = get('.board')
   const clock = get('.clock time'), spot = get('.standing .place'), versus = get('.versus'), prize = get('.prize')
   const who = get('.who'), field = get('#race-name'), keep = who.querySelector('.keep'), change = who.querySelector('.change')
-  const slice = get('.slice'), say = get('.say'), again = get('.again'), trophy = get('.trophy')
+  const slice = get('.slice'), legsList = get('.legs'), say = get('.say'), again = get('.again'), trophy = get('.trophy')
   const list = get('.list ol'), state = get('.list .state'), pinned = get('.mine'), scroller = get('.list')
   const unsent = get('.unsent'), count = get('.board .count'), all = get('.board .everyone')
   // Get Updates, under the buttons, in a build that has it.
@@ -283,6 +285,17 @@ export function racePanel({host,board,view,device,outfits}) {
     const {previous} = result
     versus.textContent = !previous ? 'First finish' : result.record ? 'New best' : 'Best '+time(previous.at(-1))
     versus.className = 'versus'+(previous && result.record ? ' ahead' : '')
+    const parts = legSplits(result.splits,previous,course.legs)
+    legsList.hidden = !parts.length
+    legsList.replaceChildren(...parts.map(leg=>{
+      const li = document.createElement('li')
+      const dur = leg.time >= 6000 ? time(leg.time) : (leg.time/100).toFixed(2)+'s'
+      li.append(cell('leg-name',leg.name),cell('leg-time',dur))
+      if (leg.delta !== null && leg.delta !== 0) {
+        li.append(cell('leg-delta '+(leg.delta < 0 ? 'ahead' : 'behind'),gap(leg.delta)))
+      }
+      return li
+    }))
     tell('')
     signup?.paint(true)
     naming(false)

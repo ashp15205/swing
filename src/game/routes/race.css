@@ -74,6 +74,48 @@
 }
 
 /* Five rows of the board around the player. */
+.ink-controls .race .legs {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(64px,1fr));
+  gap:4px;
+}
+.ink-controls .race .legs li {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  padding:5px 3px 4px;
+  background:#201b3412;
+  border-top:2px solid #201b3428;
+  text-align:center;
+}
+.ink-controls .race .legs .leg-name {
+  font:italic 800 11px/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  color:#73444b;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+.ink-controls .race .legs .leg-time {
+  font:italic 800 15px/1.1 'Barlow Condensed',sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.ink-controls .race .legs .leg-delta {
+  font:italic 800 12px/1 'Barlow Condensed',sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:1px 4px 2px;
+  color:var(--ink);
+  clip-path:polygon(0 8%,100% 0,96% 90%,4% 100%);
+}
+.ink-controls .race .legs .leg-delta.ahead {background:#5fe3cb}
+.ink-controls .race .legs .leg-delta.behind {background:#ff8f7c}
+
 .ink-controls .race .slice:not([hidden]) {min-height:150px}
 .ink-controls .race .slice li {grid-template-columns:44px 1fr auto;padding:4px 8px}
 .ink-controls .race .slice .date {display:none}
@@ -262,7 +304,7 @@
   .ink-controls .race .slice:not([hidden]) {min-height:0}
 }
 @media (max-height:420px) and (max-width:539px) {
-  .ink-controls .race .slice {display:none}
+  .ink-controls .race .legs,.ink-controls .race .slice {display:none}
   .ink-controls .race .results {gap:8px}
   .ink-controls .race .clock time {font-size:48px}
 }
@@ -314,6 +356,7 @@
 /* A small phone on its side: three rows on the right, Get Updates under
    them, beside the name. */
 @media (max-height:340px) and (min-width:540px) {
+  .ink-controls .race .legs {display:none}
   .ink-controls .race .results:not([hidden]):has(>.slice:not([hidden])):has(>.news:not([hidden])) {
     grid-template-rows:auto auto auto auto 1fr auto;
     grid-template-areas:"head head" "clock slice" "stand slice" "who news" "say news" "foot foot";
