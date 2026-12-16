@@ -1,4 +1,4 @@
-import {offscreenCanvas} from './canvas.js'
+import {offscreenCanvas, workerCount} from './canvas.js'
 import {brief} from './workshop.js'
 
 // Workers need module support and a 2D canvas off the document. Older
@@ -20,8 +20,8 @@ export function warm(names){
   if(pool)return pool
   pool=[]
   if(typeof location==='undefined'||new URLSearchParams(location.search).get('workers')==='0'||!canOffload())return pool
-  const cores=navigator.hardwareConcurrency||2
-  for(let i=Math.max(1,Math.min(cores-1,4,names.length));i>0;i--){
+  const count=workerCount(navigator.hardwareConcurrency,navigator.deviceMemory,names.length)
+  for(let i=count;i>0;i--){
     try{
       const worker=new Worker(new URL('./workshop-worker.js',import.meta.url),{type:'module'})
       // Keep an early failure for the workshop to see.

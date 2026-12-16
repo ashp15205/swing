@@ -7,3 +7,14 @@ export function offscreenCanvas(width = 300, height = 150) {
   canvas.getContext = (type, options) => get(type, type === '2d' ? {willReadFrequently: true, ...options} : options)
   return canvas
 }
+
+// Cap parallel workers on low-memory devices so mobile browsers do not
+// run out of memory or lose the WebGL context while building districts.
+export function workerCount(cores = 2, memory, namesCount = 4) {
+  let cap = 4
+  if (typeof memory === 'number' && memory > 0) {
+    if (memory <= 2) cap = 1
+    else if (memory <= 4) cap = 2
+  }
+  return Math.max(1, Math.min((cores || 2) - 1, cap, namesCount))
+}

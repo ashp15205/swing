@@ -67,6 +67,7 @@ function progress(value){
   dial.style.setProperty('--fraction',v/100)
   percent.textContent=v+'%'
 }
+const stage=text=>{if(!screen.classList.contains('error'))message.textContent=text}
 
 function failed(reason,error){
   if(error)report?.error(error)
@@ -502,7 +503,7 @@ async function start(){
   if(gfx.returned){
     message.textContent='Graphics restarted.'+over(gfx.returned)
     report?.returned()
-  }
+  }else stage('Downloading city…')
   // Materials can compile while their paintings and the actor download.
   // Keep the same texture objects when the decoded images arrive.
   const sky=new Texture(),art={east:new Texture(),flight:new Texture()}
@@ -582,6 +583,7 @@ async function start(){
   await build(ctx,async n=>{
     built=.06+n*.60
     progress(built+downloaded)
+    stage(n===1?'Baking sunset…':'Building skyline…')
     // The last checkpoint precedes source release and the shadow bake.
     if(n===1){
       const was=report?.phase('download')
@@ -596,6 +598,7 @@ async function start(){
   report?.phase('download')
   const {asset}=await loading
   report?.phase('rest')
+  stage('Warming up…')
   progress(.87);await later()
   mark=perf.now()
   const first=await joining
@@ -667,6 +670,7 @@ async function start(){
   perf.span('first frames',mark)
   perf.span('ready')
   report?.stage('frame')
+  stage('')
   progress(1)
   await later()
   if(proof){

@@ -53,6 +53,8 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
 #dawn:not([data-type]) :is(#dawn-title,#dawn-percent){visibility:hidden}
 #dawn[data-type="plain"] :is(#dawn-title,#dawn-percent){font-family:'Arial Narrow',sans-serif;font-stretch:condensed}
 #dawn.error #dawn-percent{display:none}
+#dawn-message{margin-top:.35em;min-height:1.45em;font-size:14px;opacity:.78;text-align:center}
+#dawn.error #dawn-message{font-size:16px;opacity:1}
 #dawn button{font:inherit;border:none;background:#ffce94;color:#18152f;cursor:pointer;padding:.34em 1em;margin:.8em}
 @media(prefers-reduced-motion:reduce){#dawn-progress .sun{animation:none}}
 /* "Made with RenderBoy" (src/renderboy.js): its logo, then the words, one
